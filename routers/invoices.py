@@ -108,6 +108,8 @@ def update_invoice(
         invoice.status = payload.status.lower()
     if payload.internal_note is not None:
         invoice.internal_note = payload.internal_note
+    if payload.due_date is not None:
+        invoice.due_date = payload.due_date
 
     db.commit()
     db.refresh(invoice)

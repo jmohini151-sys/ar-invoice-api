@@ -1,5 +1,6 @@
 from typing import List, Optional
 from pydantic import BaseModel, Field
+from datetime import date
 
 
 class CustomerCreate(BaseModel):
@@ -20,12 +21,14 @@ class InvoiceCreate(BaseModel):
     customer_id: int = Field(..., gt=0)
     amount: float = Field(..., gt=0)
     internal_note: str = Field(default="", max_length=250)
+    due_date : Optional[date] = None
 
 
 class InvoiceUpdate(BaseModel):
     amount: Optional[float] = Field(default=None, gt=0)
     status: Optional[str] = Field(default=None, pattern="^(pending|paid|overdue|cancelled)$")
     internal_note: Optional[str] = Field(default=None, max_length=250)
+    due_date : Optional[date] = None
 
 
 class InvoiceResponse(BaseModel):
@@ -33,6 +36,7 @@ class InvoiceResponse(BaseModel):
     customer_id: int
     amount: float
     status: str
+    due_date : Optional[date] = None
 
     class Config:
         from_attributes = True

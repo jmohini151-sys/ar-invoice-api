@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey
+from sqlalchemy import Column, Date, Integer, String, Float, ForeignKey
 from database import Base
 from sqlalchemy.orm import relationship
 
@@ -22,6 +22,7 @@ class Invoice(Base):
     amount = Column(Float, nullable=False)
     status = Column(String(20), default="pending", nullable=False)
     internal_note = Column(String(250), default="")
+    due_date = Column(Date, nullable=True)
 
     # Many Invoices -> One Customer
     owner = relationship("Customer", back_populates="invoices")
