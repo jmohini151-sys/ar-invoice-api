@@ -37,6 +37,7 @@ class InvoiceResponse(BaseModel):
     amount: float
     status: str
     due_date : Optional[date] = None
+    owner : CustomerResponse
 
     class Config:
         from_attributes = True
@@ -47,6 +48,15 @@ class InvoiceListResponse(BaseModel):
     skip: int
     limit: int
     invoices: List[InvoiceResponse]
+
+class InvoiceSummary(BaseModel):
+    id : int
+    amount : float
+    status : str
+    due_date : Optional[date] = None
+
+    class Config:
+        from_attributes = True
 
 
 # Nested schema: returns Customer + all their Invoices in one response

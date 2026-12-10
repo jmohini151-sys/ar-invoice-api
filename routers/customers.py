@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 import models
 import schemas
@@ -31,7 +31,13 @@ def create_customer(payload: schemas.CustomerCreate, db: Session = Depends(get_d
 
 @router.get("/{customer_id}", response_model=schemas.CustomerWithInvoices)
 def get_customer_with_invoices(customer_id: int, db: Session = Depends(get_db)):
-    customer = db.query(models.Customer).filter(models.Customer.id == customer_id).first()
+    # customer = db.query(models.Customer).filter(models.Customer.id == customer_id).first()
+    customer = (
+        db.query(models.Customer)
+        .options(selectinload(models.Customer.invoices))
+        .filter(models.Customer.id == customer_id)
+        .first()
+    )
     if customer is None:
         raise HTTPException(status_code=404, detail="Customer not found")
     return customer

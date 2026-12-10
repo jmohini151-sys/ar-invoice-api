@@ -1,7 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import asc, desc
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
@@ -43,6 +43,7 @@ def create_invoice(payload: schemas.InvoiceCreate, db: Session = Depends(get_db)
         amount=payload.amount,
         status="pending",
         internal_note=payload.internal_note,
+        due_date = payload.due_date
     )
     db.add(new_invoice)
     db.commit()
@@ -60,7 +61,7 @@ def list_invoice(
     order: str = Query(default="asc", pattern="^(asc|desc)$"),
     db: Session = Depends(get_db),
 ):
-    query = db.query(models.Invoice)
+    query = db.query(models.Invoice).options(joinedload(models.Invoice.owner))
 
     if status is not None:
         query = query.filter(models.Invoice.status == status.lower())
@@ -86,7 +87,13 @@ def list_invoice(
 
 @router.get("/{invoice_id}", response_model=schemas.InvoiceResponse)
 def get_invoice(invoice_id: int, db: Session = Depends(get_db)):
-    invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
+    # invoice = db.query(models.Invoice).filter(models.Invoice.id == invoice_id).first()
+    invoice = (
+        db.query(models.Invoice)
+        .options(joinedload(models.Invoice.owner))
+        .filter(models.Invoice.id == invoice_id)
+        .first()
+    )
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice Not Found")
     return invoice
