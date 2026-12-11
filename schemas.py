@@ -17,6 +17,24 @@ class CustomerResponse(BaseModel):
         from_attributes = True
 
 
+class PaymentCreate(BaseModel):
+    amount : float = Field(..., gt=0)
+    payment_date : Optional[date] = None
+    payment_method : str = Field(default='bank_transfer', pattern = '^(bank_transfer|card|cash|upi|cheque)$')
+    reference_no : str = Field(default='', max_length=100)
+
+class PaymentResponse(BaseModel):
+    id : int
+    invoice_id : int
+    amount : float
+    payment_date : date
+    payment_method : str
+    reference_no : str
+
+    class Config:
+        from_attributes = True
+
+
 class InvoiceCreate(BaseModel):
     customer_id: int = Field(..., gt=0)
     amount: float = Field(..., gt=0)
@@ -38,6 +56,7 @@ class InvoiceResponse(BaseModel):
     status: str
     due_date : Optional[date] = None
     owner : CustomerResponse
+    payments : List[PaymentResponse] = []
 
     class Config:
         from_attributes = True

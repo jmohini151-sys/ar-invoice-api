@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Date, Integer, String, Float, ForeignKey
 from database import Base
 from sqlalchemy.orm import relationship
+from datetime import date
 
 
 class Customer(Base):
@@ -26,3 +27,18 @@ class Invoice(Base):
 
     # Many Invoices -> One Customer
     owner = relationship("Customer", back_populates="invoices")
+    payments = relationship('Payment', back_populates='invoice', cascade='all, delete-orphan')
+
+
+class Payment(Base):
+    __tablename__ = 'payments'
+
+    id = Column(Integer, primary_key = True, index = True)
+    invoice_id = Column(Integer, ForeignKey('invoices.id'), nullable=False)
+    amount = Column(Float, nullable=False)
+    payment_date = Column(Date, default=date.today, nullable=False)
+    payment_method = Column(String, default='bank_transfer')
+    reference_no = Column(String, default='')
+
+    invoice = relationship('Invoice', back_populates='payments')
+
